@@ -20,6 +20,7 @@ if (isset($_COOKIE['user_id'])) {
 
 // Search filter
 $search = isset($_GET['search']) ? $_GET['search'] : '';
+$category = isset($_GET['category']) ? $_GET['category'] : '';
 
 // Hanya tampilkan produk dengan status active DAN stock > 0
 $query = "SELECT p.*, c.name as category_name, c.slug as category_slug 
@@ -27,6 +28,11 @@ $query = "SELECT p.*, c.name as category_name, c.slug as category_slug
           LEFT JOIN `categories` c ON p.category_id = c.category_id 
           WHERE p.status = 'active' AND p.stock > 0";
 $params = [];
+
+if (!empty($category)) {
+    $query .= " AND c.slug = ?";
+    $params[] = $category;
+}
 
 if (!empty($search)) {
     $query .= " AND (p.name LIKE ? OR p.product_detail LIKE ?)";
@@ -39,6 +45,11 @@ $query .= " ORDER BY p.id DESC";
 $select_filtered = $conn->prepare($query);
 $select_filtered->execute($params);
 $filtered_products = $select_filtered->fetchAll(PDO::FETCH_ASSOC);
+
+// Ambil daftar kategori
+$get_categories = $conn->prepare("SELECT * FROM `categories` ORDER BY name ASC");
+$get_categories->execute();
+$all_categories = $get_categories->fetchAll(PDO::FETCH_ASSOC);
 
 // Best seller hanya dari produk yang stoknya > 0
 $select_best_seller = $conn->prepare("
@@ -164,35 +175,6 @@ if (!empty($user_id)) {
         </div>
     </section>
     
-    <section class="py-10 bg-roast border-b border-white/5 sticky top-[72px] z-40 backdrop-blur-xl bg-roast/80">
-        <div class="container mx-auto px-6 lg:px-12">
-            
-            <div class="max-w-4xl mx-auto mb-8 reveal-up">
-                <form action="" method="get" class="relative group shadow-2xl">
-                    <div class="absolute inset-y-0 left-6 flex items-center pointer-events-none">
-                        <i class="bx bx-search text-white/40 text-xl group-focus-within:text-gold transition-colors duration-300"></i>
-                    </div>
-                    <input type="text" name="search" placeholder="Cari varian kopi atau metode seduh..." 
-                           value="<?= htmlspecialchars($search); ?>"
-                           class="w-full bg-surface border border-white/10 rounded-full py-4 pl-14 pr-36 text-cream placeholder-white/40 focus:outline-none focus:border-gold/50 focus:bg-surface/80 transition-all duration-300 text-sm md:text-base font-light shadow-inner">
-                    <button type="submit" 
-                            class="absolute right-2 top-1/2 -translate-y-1/2 bg-gold hover:bg-cream text-espresso font-poppins font-semibold uppercase tracking-widest px-8 py-2.5 rounded-full transition-all duration-300 text-xs shadow-[0_5px_15px_rgba(212,165,116,0.2)]">
-                        Search
-                    </button>
-                </form>
-            </div>
-
-            <div class="flex overflow-x-auto gap-3 pb-4 no-scrollbar max-w-4xl mx-auto reveal-up" style="transition-delay: 100ms;">
-                <a href="menu.php" class="shrink-0 px-6 py-2.5 rounded-full bg-gold text-espresso font-poppins text-xs font-semibold uppercase tracking-widest transition-all">All Menu</a>
-                <a href="#" class="shrink-0 px-6 py-2.5 rounded-full border border-white/10 text-beige font-poppins text-xs font-medium uppercase tracking-widest hover:border-gold hover:text-gold transition-all">Espresso</a>
-                <a href="#" class="shrink-0 px-6 py-2.5 rounded-full border border-white/10 text-beige font-poppins text-xs font-medium uppercase tracking-widest hover:border-gold hover:text-gold transition-all">Latte</a>
-                <a href="#" class="shrink-0 px-6 py-2.5 rounded-full border border-white/10 text-beige font-poppins text-xs font-medium uppercase tracking-widest hover:border-gold hover:text-gold transition-all">Cappuccino</a>
-                <a href="#" class="shrink-0 px-6 py-2.5 rounded-full border border-white/10 text-beige font-poppins text-xs font-medium uppercase tracking-widest hover:border-gold hover:text-gold transition-all">Mocha</a>
-                <a href="#" class="shrink-0 px-6 py-2.5 rounded-full border border-white/10 text-beige font-poppins text-xs font-medium uppercase tracking-widest hover:border-gold hover:text-gold transition-all">Non Coffee</a>
-            </div>
-        </div>
-    </section>
-
     <?php if (count($best_seller_products) > 0 && empty($search)): ?>
     <section class="py-24 bg-surface/30 relative">
         <div class="container mx-auto px-6 lg:px-12">
@@ -252,6 +234,37 @@ if (!empty($user_id)) {
         </div>
     </section>
     <?php endif; ?>
+
+    <section class="py-10 bg-roast border-b border-white/5 sticky top-[72px] z-40 backdrop-blur-xl bg-roast/80">
+        <div class="container mx-auto px-6 lg:px-12">
+            
+            <div class="max-w-4xl mx-auto mb-8 reveal-up">
+                <form action="" method="get" class="relative group shadow-2xl">
+                    <?php if (!empty($category)): ?>
+                        <input type="hidden" name="category" value="<?= htmlspecialchars($category); ?>">
+                    <?php endif; ?>
+                    <div class="absolute inset-y-0 left-6 flex items-center pointer-events-none">
+                        <i class="bx bx-search text-white/40 text-xl group-focus-within:text-gold transition-colors duration-300"></i>
+                    </div>
+                    <input type="text" name="search" placeholder="Cari varian kopi atau metode seduh..." 
+                           value="<?= htmlspecialchars($search); ?>"
+                           class="w-full bg-surface border border-white/10 rounded-full py-4 pl-14 pr-36 text-cream placeholder-white/40 focus:outline-none focus:border-gold/50 focus:bg-surface/80 transition-all duration-300 text-sm md:text-base font-light shadow-inner">
+                    <button type="submit" 
+                            class="absolute right-2 top-1/2 -translate-y-1/2 bg-gold hover:bg-cream text-espresso font-poppins font-semibold uppercase tracking-widest px-8 py-2.5 rounded-full transition-all duration-300 text-xs shadow-[0_5px_15px_rgba(212,165,116,0.2)]">
+                        Search
+                    </button>
+                </form>
+            </div>
+
+            <div class="flex overflow-x-auto gap-3 pb-4 no-scrollbar max-w-4xl mx-auto reveal-up" style="transition-delay: 100ms;">
+                <?php $search_param = !empty($search) ? '&search=' . urlencode($search) : ''; ?>
+                <a href="menu.php?<?= $search_param ?>" class="shrink-0 px-6 py-2.5 rounded-full <?= empty($category) ? 'bg-gold text-espresso font-semibold' : 'border border-white/10 text-beige font-medium hover:border-gold hover:text-gold' ?> font-poppins text-xs uppercase tracking-widest transition-all">All Menu</a>
+                <?php foreach($all_categories as $cat): ?>
+                <a href="menu.php?category=<?= $cat['slug'] ?><?= $search_param ?>" class="shrink-0 px-6 py-2.5 rounded-full <?= $category == $cat['slug'] ? 'bg-gold text-espresso font-semibold' : 'border border-white/10 text-beige font-medium hover:border-gold hover:text-gold' ?> font-poppins text-xs uppercase tracking-widest transition-all"><?= htmlspecialchars($cat['name']) ?></a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
     
     <section id="menu-section" class="py-32 bg-roast">
         <div class="container mx-auto px-6 lg:px-12">
@@ -312,7 +325,7 @@ if (!empty($user_id)) {
                                     <span class="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse"></span>
                                     Only 1 Left
                                 </div>
-                            <?php elseif ($is_low_stock): ?>
+                            <?php else: ?>
                                 <div class="bg-gold/20 backdrop-blur-md text-gold border border-gold/30 text-[10px] font-semibold tracking-wider uppercase px-3 py-1 rounded-full flex items-center gap-1.5">
                                     Stock: <?= $stock; ?>
                                 </div>
@@ -320,12 +333,8 @@ if (!empty($user_id)) {
                         </div>
 
                         <div class="card-actions absolute bottom-6 left-5 right-5 z-20 flex gap-3">
-                            <a href="product-detail.php?id=<?= $product['id']; ?>" 
-                               class="flex-1 bg-white/10 backdrop-blur-md border border-white/20 text-white font-poppins font-medium py-3 rounded-xl text-center hover:bg-white/20 transition-colors text-xs uppercase tracking-widest">
-                                View
-                            </a>
                             <button onclick="addToCart('<?= $product['id']; ?>', '<?= $product['price']; ?>', this, <?= $stock; ?>)" 
-                                    class="add-to-cart-btn flex-1 bg-gold hover:bg-cream text-espresso font-poppins font-semibold py-3 rounded-xl transition-colors text-xs uppercase tracking-widest flex items-center justify-center shadow-[0_5px_15px_rgba(212,165,116,0.3)]"
+                                    class="add-to-cart-btn w-full bg-gold hover:bg-cream text-espresso font-poppins font-semibold py-3 rounded-xl transition-colors text-xs uppercase tracking-widest flex items-center justify-center shadow-[0_5px_15px_rgba(212,165,116,0.3)]"
                                     data-product-id="<?= $product['id']; ?>">
                                 Add to Cart
                             </button>

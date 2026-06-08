@@ -12,8 +12,14 @@ include 'component/conect.php';
 
 // Cek jika sudah login, redirect ke home
 if (isset($_COOKIE['user_id'])) {
-    header('Location: home.php');
-    exit();
+    $check_cookie = $conn->prepare("SELECT user_id FROM `users` WHERE user_id = ?");
+    $check_cookie->execute([$_COOKIE['user_id']]);
+    if ($check_cookie->rowCount() > 0) {
+        header('Location: home.php');
+        exit();
+    } else {
+        setcookie('user_id', '', time() - 3600, '/');
+    }
 }
 
 if (isset($_POST['submit'])) {
@@ -51,8 +57,6 @@ if (isset($_POST['submit'])) {
         $warning_msg[] = 'Email belum terdaftar! Silakan daftar terlebih dahulu.';
     }
 }
-
-include 'component/user_header.php';
 ?>
 
 <!DOCTYPE html>

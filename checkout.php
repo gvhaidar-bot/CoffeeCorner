@@ -134,6 +134,36 @@ if (isset($_POST['remove_coupon'])) {
 }
 
 // ============================================
+// FUNGSI KIRIM WHATSAPP FONNTE
+// ============================================
+function sendWhatsAppNotification($phone, $message, $token) {
+    $phone = preg_replace('/^0/', '62', $phone);
+    $phone = preg_replace('/^\+62/', '62', $phone);
+    
+    $curl = curl_init();
+    curl_setopt_array($curl, array(
+      CURLOPT_URL => 'https://api.fonnte.com/send',
+      CURLOPT_RETURNTRANSFER => true,
+      CURLOPT_ENCODING => '',
+      CURLOPT_MAXREDIRS => 10,
+      CURLOPT_TIMEOUT => 5,
+      CURLOPT_FOLLOWLOCATION => true,
+      CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+      CURLOPT_CUSTOMREQUEST => 'POST',
+      CURLOPT_POSTFIELDS => array(
+        'target' => $phone,
+        'message' => $message,
+      ),
+      CURLOPT_HTTPHEADER => array(
+        'Authorization: ' . $token
+      ),
+    ));
+    $response = curl_exec($curl);
+    curl_close($curl);
+    return $response;
+}
+
+// ============================================
 // PROSES PEMBUATAN PESANAN VIA AJAX
 // ============================================
 if (isset($_POST['process_order']) && $_POST['process_order'] == '1') {
@@ -157,8 +187,21 @@ if (isset($_POST['process_order']) && $_POST['process_order'] == '1') {
     if (empty($postal_code)) $errors[] = "Kode pos wajib diisi";
     if (empty($payment_method)) $errors[] = "Pilih metode pembayaran";
     
-    if ($payment_method == 'qris' && (!isset($_POST['qris_confirmed']) || $_POST['qris_confirmed'] != '1')) {
-        $errors[] = "Silakan konfirmasi pembayaran QRIS terlebih dahulu!";
+    $payment_proof_filename = NULL;
+    if ($payment_method == 'qris') {
+        if (!isset($_POST['qris_confirmed']) || $_POST['qris_confirmed'] != '1') {
+            $errors[] = "Silakan konfirmasi pembayaran QRIS terlebih dahulu!";
+        }
+        if (!isset($_FILES['payment_proof']) || $_FILES['payment_proof']['error'] !== UPLOAD_ERR_OK) {
+            $errors[] = "Bukti pembayaran wajib diunggah untuk metode QRIS/E-Wallet!";
+        } else {
+            $file = $_FILES['payment_proof'];
+            $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
+            $payment_proof_filename = unique_id() . '.' . $ext;
+            if(!move_uploaded_file($file['tmp_name'], 'uploaded_files/' . $payment_proof_filename)) {
+                $errors[] = "Gagal mengunggah bukti pembayaran.";
+            }
+        }
     }
     
     if (!empty($errors)) {
@@ -245,9 +288,9 @@ if (isset($_POST['process_order']) && $_POST['process_order'] == '1') {
             $insert_order = $conn->prepare("
                 INSERT INTO `orders` 
                 (id, user_id, seller_id, name, number, email, address, address_type, 
-                 method, product_id, price, qty, date, subtotal, discount_amount, total_amount, 
+                 method, payment_proof, product_id, price, qty, date, subtotal, discount_amount, total_amount, 
                  order_group_id, coupon_code, shipping_status) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
             ");
             
             $item_total = $item['price'] * $item['qty'];
@@ -268,6 +311,7 @@ if (isset($_POST['process_order']) && $_POST['process_order'] == '1') {
                 $full_address, 
                 $address_type, 
                 $payment_method, 
+                $payment_proof_filename,
                 $item['product_id'],
                 $item['price'], 
                 $item['qty'], 
@@ -348,6 +392,12 @@ if (isset($_POST['process_order']) && $_POST['process_order'] == '1') {
         unset($_SESSION['applied_coupon']);
         
         $conn->commit();
+        
+        if ($payment_method == 'qris') {
+            $wa_token = 'tA1PKHe9XpzBcAeoSNy4';
+            $wa_msg = "Halo *$name*,\n\nPesanan Anda dengan metode pembayaran QRIS/E-Wallet telah kami terima dan *Sedang Diproses*.\n\nTotal Pembayaran: *Rp " . number_format($total, 0, ',', '.') . "*\n\nTerima kasih telah berbelanja di *CoffieCorner*!";
+            sendWhatsAppNotification($phone, $wa_msg, $wa_token);
+        }
         
         echo json_encode([
             'success' => true, 
@@ -838,6 +888,11 @@ $coupon_list = $available_coupons->fetchAll(PDO::FETCH_ASSOC);
                                             </div>
                                         </div>
                                         
+                                        <div id="paymentProofContainer" class="hidden mt-6 text-left border-t border-white/10 pt-6">
+                                            <label class="form-label mb-2 block" style="text-transform:none;" for="paymentProof">Upload Payment Proof (Receipt) <span class="text-gold">*</span></label>
+                                            <input type="file" id="paymentProof" accept="image/*" class="w-full bg-surface border border-white/10 rounded-xl px-4 py-3 text-sm text-white/70 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-gold/10 file:text-gold hover:file:bg-gold/20 transition-all cursor-pointer focus:outline-none focus:border-gold/50">
+                                        </div>
+                                        
                                         <div id="paymentStatus" class="hidden mt-6"></div>
                                         
                                         <button type="button" id="confirmPaymentBtn" onclick="confirmQRISPayment()" 
@@ -1203,8 +1258,11 @@ $coupon_list = $available_coupons->fetchAll(PDO::FETCH_ASSOC);
         }
         
         const statusDiv = document.getElementById('paymentStatus');
-        statusDiv.innerHTML = `<div class="bg-gold/10 border border-gold/30 text-gold p-4 rounded-xl flex items-center gap-3 text-sm shadow-sm"><i class="bx bx-check-shield text-xl"></i> <strong>${ewalletName}</strong> selected. Please confirm your payment.</div>`;
+        statusDiv.innerHTML = `<div class="bg-gold/10 border border-gold/30 text-gold p-4 rounded-xl flex items-center gap-3 text-sm shadow-sm"><i class="bx bx-check-shield text-xl"></i> <strong>${ewalletName}</strong> selected. Please upload your payment receipt below to proceed.</div>`;
         statusDiv.classList.remove('hidden');
+        
+        const proofContainer = document.getElementById('paymentProofContainer');
+        if (proofContainer) proofContainer.classList.remove('hidden');
     }
     
     function resetEwalletSelection() {
@@ -1214,11 +1272,19 @@ $coupon_list = $available_coupons->fetchAll(PDO::FETCH_ASSOC);
         isQrisConfirmed = false;
         document.getElementById('confirmPaymentBtn').classList.add('hidden');
         document.getElementById('paymentStatus').classList.add('hidden');
+        const proofContainer = document.getElementById('paymentProofContainer');
+        if (proofContainer) proofContainer.classList.add('hidden');
     }
     
     function confirmQRISPayment() {
         if (!selectedEwalletValue) {
             alert('Please select a payment platform first!');
+            return;
+        }
+        
+        const fileInput = document.getElementById('paymentProof');
+        if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+            alert('Please upload your payment proof (receipt) first!');
             return;
         }
         
@@ -1300,6 +1366,10 @@ $coupon_list = $available_coupons->fetchAll(PDO::FETCH_ASSOC);
         
         if (paymentMethod === 'qris' && qrisConfirmed) {
             formData.append('qris_confirmed', '1');
+            const fileInput = document.getElementById('paymentProof');
+            if (fileInput && fileInput.files && fileInput.files.length > 0) {
+                formData.append('payment_proof', fileInput.files[0]);
+            }
         }
         
         try {

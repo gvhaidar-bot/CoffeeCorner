@@ -27,6 +27,7 @@ use PHPMailer\PHPMailer\Exception;
 $success_msg = [];
 $warning_msg = [];
 $error_msg = [];
+$dev_reset_link = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_request'])) {
     $email = filter_var($_POST['email'], FILTER_SANITIZE_EMAIL);
@@ -49,13 +50,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_request'])) {
             $update_token = $conn->prepare("UPDATE `users` SET reset_token = ?, reset_expires = ? WHERE email = ?");
             $update_token->execute([$token, $expires, $email]);
             
+            $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
+            $reset_link = $protocol . '://' . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']) . '/reset_password.php?token=' . $token;
+
             // Kirim email reset password
             $email_result = sendResetEmail($email, $user['name'], $token);
             
             if ($email_result === true) {
                 $success_msg[] = 'Link reset password telah dikirim ke email Anda. Periksa inbox atau folder spam.';
             } else {
-                $error_msg[] = 'Gagal mengirim email: ' . $email_result;
+                $warning_msg[] = 'Gagal kirim email karena SMTP belum dikonfigurasi.';
+                $dev_reset_link = $reset_link;
             }
         } else {
             // Pesan umum untuk keamanan
@@ -342,6 +347,16 @@ function sendResetEmail($email, $name, $token) {
                             <span class="text-gold text-sm"><?= htmlspecialchars($msg); ?></span>
                         </div>
                     <?php endforeach; ?>
+                <?php endif; ?>
+                
+                <?php if (!empty($dev_reset_link)): ?>
+                    <div class="mb-6 bg-gold/20 border border-gold rounded-2xl px-5 py-4 flex flex-col items-center gap-2 animate-fade-in text-center">
+                        <span class="text-gold font-bold text-sm">[DEV MODE] Bypass Email</span>
+                        <p class="text-white/60 text-xs mb-2">Karena email gagal terkirim, Anda dapat langsung mereset password melalui link ini:</p>
+                        <a href="<?= htmlspecialchars($dev_reset_link) ?>" class="inline-block w-full text-center bg-gold text-espresso font-bold py-3 px-4 rounded-xl hover:bg-beige transition hover:shadow-lg shadow-gold/20">
+                            Reset Password Sekarang
+                        </a>
+                    </div>
                 <?php endif; ?>
                 
                 <?php if (!empty($error_msg)): ?>

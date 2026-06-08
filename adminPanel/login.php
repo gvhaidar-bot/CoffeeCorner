@@ -115,10 +115,14 @@ if (isset($_POST['submit'])) {
                     <i class="fas fa-sign-in-alt mr-2"></i> Login Sekarang
                 </button>
                 
-                <p class="text-center text-krem-muted text-sm mt-4">
-                    Belum punya akun? 
-                    <a href="register.php" class="text-amber-soft hover:text-amber-hover transition">Daftar sekarang</a>
-                </p>
+                <div class="flex justify-between text-sm mt-4">
+                    <a href="forgot_password.php" class="text-krem-muted hover:text-amber-soft transition">
+                        Lupa password?
+                    </a>
+                    <a href="register.php" class="text-amber-soft hover:text-amber-hover transition">
+                        Belum punya akun? Daftar
+                    </a>
+                </div>
             </form>
         </div>
     </div>

@@ -138,15 +138,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             
             <div class="flex items-center gap-5 lg:gap-7 z-50">
                 
-                <div class="relative hidden sm:flex items-center group">
-                    <form action="search_product.php" method="post" class="relative flex items-center justify-end">
-                        <input type="text" name="search_product" placeholder="Cari kopi..." maxlength="100" required 
-                               class="w-0 group-hover:w-56 lg:group-hover:w-64 bg-transparent border-b border-transparent group-hover:border-gold/50 py-1.5 pl-8 pr-2 text-cream placeholder-transparent group-hover:placeholder-gray-400 focus:outline-none focus:border-gold transition-all duration-500 cursor-pointer focus:cursor-text text-sm opacity-0 group-hover:opacity-100 focus:w-56 lg:focus:w-64 focus:opacity-100 font-light">
-                        <button type="submit" class="absolute right-0 top-1/2 -translate-y-1/2 text-cream group-hover:text-gold transition-colors duration-300 pointer-events-none group-hover:pointer-events-auto hover:scale-110 flex items-center justify-center w-8 h-8 group-hover:right-auto group-hover:left-0">
-                            <i class="bx bx-search text-2xl drop-shadow-md"></i>
-                        </button>
-                    </form>
-                </div>
+
                 
                 <a href="wishlist.php" class="relative text-cream hover:text-gold transition-all duration-300 hover:scale-110 hover:drop-shadow-[0_0_8px_rgba(212,165,116,0.5)]">
                     <i class="bx bx-heart text-2xl drop-shadow-md"></i>
@@ -171,7 +163,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 <div class="relative hidden sm:block">
                     <button id="userDropdownBtn" class="flex items-center gap-2 hover:scale-105 transition-transform duration-300 focus:outline-none">
                         <?php if ($is_logged_in && $fetch_profile && !empty($fetch_profile['image'])): ?>
-                            <img src="../uploaded_files/<?= htmlspecialchars($fetch_profile['image'], ENT_QUOTES, 'UTF-8'); ?>" alt="Profile" class="w-9 h-9 rounded-full object-cover border border-white/20 shadow-[0_0_10px_rgba(0,0,0,0.5)] hover:border-gold transition-colors">
+                            <img src="uploaded_files/<?= htmlspecialchars($fetch_profile['image'], ENT_QUOTES, 'UTF-8'); ?>" alt="Profile" class="w-9 h-9 rounded-full object-cover border border-white/20 shadow-[0_0_10px_rgba(0,0,0,0.5)] hover:border-gold transition-colors" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=<?= urlencode(htmlspecialchars($fetch_profile['name'], ENT_QUOTES, 'UTF-8')); ?>&background=2a1f1a&color=d48c46'">
                         <?php else: ?>
                             <div class="w-9 h-9 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center hover:border-gold transition-colors shadow-[0_0_10px_rgba(0,0,0,0.5)]">
                                 <i class="bx bx-user text-lg text-cream"></i>

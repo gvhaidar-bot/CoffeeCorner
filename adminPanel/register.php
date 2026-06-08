@@ -17,15 +17,21 @@ if (isset($_POST['submit'])) {
     $password = $_POST['password'];
     $cpass = $_POST['cpass'];
 
-    $image = $_FILES['image']['name'];
+    $image = $_FILES['image']['name'] ?? '';
     $image = filter_var($image, FILTER_SANITIZE_STRING);
 
-    $ext = pathinfo($image, PATHINFO_EXTENSION);
-    $rename = unique_id() . '.' . $ext;
-
-    $image_tmp_name = $_FILES['image']['tmp_name'];
-    $image_folder = $upload_dir . $rename;
-    $image_size = $_FILES['image']['size'];
+    if (!empty($image)) {
+        $ext = pathinfo($image, PATHINFO_EXTENSION);
+        $rename = unique_id() . '.' . $ext;
+        $image_tmp_name = $_FILES['image']['tmp_name'];
+        $image_folder = $upload_dir . $rename;
+        $image_size = $_FILES['image']['size'];
+    } else {
+        $rename = '';
+        $image_tmp_name = '';
+        $image_folder = '';
+        $image_size = 0;
+    }
 
     $select_seller = $conn->prepare("SELECT * FROM `sellers` WHERE email = ?");
     $select_seller->execute([$email]);
@@ -46,10 +52,14 @@ if (isset($_POST['submit'])) {
             $insert_seller->execute([$id, $name, $email, $hashed_password, $rename]);
 
             if ($insert_seller) {
-                if (move_uploaded_file($image_tmp_name, $image_folder)) {
-                    $_SESSION['register_success'] = true;
+                if (!empty($image)) {
+                    if (move_uploaded_file($image_tmp_name, $image_folder)) {
+                        $_SESSION['register_success'] = true;
+                    } else {
+                        $_SESSION['register_warning'] = "Gagal mengupload gambar, tapi akun sudah terdaftar.";
+                    }
                 } else {
-                    $_SESSION['register_warning'] = "Gagal mengupload gambar, tapi akun sudah terdaftar.";
+                    $_SESSION['register_success'] = true;
                 }
                 
                 // Redirect ke halaman login

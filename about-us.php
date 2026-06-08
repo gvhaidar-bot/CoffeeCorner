@@ -226,7 +226,7 @@ include 'component/user_header.php';
                 <?php 
                 // Using existing array
                 $features = [
-                    ['icon' => 'bx-coffee-bean', 'title' => 'Premium Beans', 'desc' => 'Biji kopi berkualitas tinggi dari petani terbaik dunia.'],
+                    ['icon' => 'bxs-coffee-bean', 'title' => 'Premium Beans', 'desc' => 'Biji kopi berkualitas tinggi dari petani terbaik dunia.'],
                     ['icon' => 'bxs-hot', 'title' => 'Freshly Roasted', 'desc' => 'Dipanggang fresh setiap hari untuk rasa terbaik.'],
                     ['icon' => 'bxs-package', 'title' => 'Fast Delivery', 'desc' => 'Pengiriman cepat dan aman ke seluruh Indonesia.'],
                     ['icon' => 'bxs-star', 'title' => 'Best Experience', 'desc' => 'Pelayanan berkelas untuk kepuasan pelanggan.']

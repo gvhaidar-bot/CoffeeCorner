@@ -1,0 +1,8 @@
+- di home.php seharusnya ketika user menekan  tambh pesanan maka pesanan akan masuk ke dalam cart begitu juga di bagian Our Collection
+Discover Our Menu
+- dibagian about_us.php seharusnya pada bagian Premium Beans gambar icon muncul tapi ini tidak 
+- dibagian about_us hilangkan component ini 
+Newsletter
+Stay Connected With CoffieCorner
+Dapatkan informasi menu terbaru, acara eksklusif, dan promo spesial langsung di kotak masuk Anda.
+- product bisa dibagi menjadi kategori supaya bisa difilter dibagian filter pencarian

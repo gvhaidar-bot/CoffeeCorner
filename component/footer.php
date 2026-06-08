@@ -62,28 +62,7 @@
 
     <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 pt-20 pb-10">
         
-        <div class="bg-surface/50 backdrop-blur-xl border border-white/10 rounded-[2.5rem] p-8 md:p-12 mb-20 flex flex-col md:flex-row items-center justify-between gap-10 reveal-up shadow-[0_20px_40px_rgba(0,0,0,0.4)]">
-            <div class="max-w-xl text-center md:text-left">
-                <div class="inline-flex items-center gap-2 mb-3">
-                    <span class="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
-                    <span class="text-gold text-[10px] font-bold tracking-[0.2em] uppercase">Newsletter</span>
-                </div>
-                <h3 class="text-3xl lg:text-4xl font-poppins font-semibold text-cream mb-3 tracking-tight">
-                    Stay Connected With <span class="italic font-light text-gold">CoffieCorner</span>
-                </h3>
-                <p class="text-sectext font-light">Dapatkan informasi menu terbaru, acara eksklusif, dan promo spesial langsung di kotak masuk Anda.</p>
-            </div>
-            <div class="w-full md:w-auto flex-shrink-0">
-                <form class="relative group flex items-center w-full md:w-[400px]">
-                    <input type="email" placeholder="Alamat email Anda..." required
-                           class="w-full bg-darkbg/80 border border-white/10 rounded-full py-4 pl-6 pr-36 text-cream placeholder-sectext/60 focus:outline-none focus:border-gold/50 focus:bg-surface transition-all duration-500 font-light text-sm shadow-inner">
-                    <button type="submit" 
-                            class="absolute right-2 top-1/2 -translate-y-1/2 bg-gold hover:bg-cream text-espresso font-poppins font-semibold uppercase tracking-widest px-6 py-2.5 rounded-full transition-all duration-300 text-xs shadow-[0_5px_15px_rgba(212,165,116,0.2)] hover:shadow-[0_5px_15px_rgba(250,250,250,0.3)]">
-                        Subscribe
-                    </button>
-                </form>
-            </div>
-        </div>
+
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-16">
             

@@ -12,6 +12,18 @@ if (session_status() === PHP_SESSION_NONE) {
 // Koneksi database
 include 'component/conect.php';
 
+// Cek jika sudah login, redirect ke home
+if (isset($_COOKIE['user_id'])) {
+    $check_cookie = $conn->prepare("SELECT user_id FROM `users` WHERE user_id = ?");
+    $check_cookie->execute([$_COOKIE['user_id']]);
+    if ($check_cookie->rowCount() > 0) {
+        header('Location: home.php');
+        exit();
+    } else {
+        setcookie('user_id', '', time() - 3600, '/');
+    }
+}
+
 $upload_dir = 'uploaded_files/';
 if (!file_exists($upload_dir)) {
     mkdir($upload_dir, 0777, true);
@@ -33,15 +45,21 @@ if (isset($_POST['submit'])) {
     $password = $_POST['password'];
     $cpass = $_POST['cpass'];
 
-    $image = $_FILES['image']['name'];
+    $image = $_FILES['image']['name'] ?? '';
     $image = filter_var($image, FILTER_SANITIZE_STRING);
 
-    $ext = pathinfo($image, PATHINFO_EXTENSION);
-    $rename = unique_id() . '.' . $ext;
-
-    $image_tmp_name = $_FILES['image']['tmp_name'];
-    $image_folder = $upload_dir . $rename;
-    $image_size = $_FILES['image']['size'];
+    if (!empty($image)) {
+        $ext = pathinfo($image, PATHINFO_EXTENSION);
+        $rename = unique_id() . '.' . $ext;
+        $image_tmp_name = $_FILES['image']['tmp_name'];
+        $image_folder = $upload_dir . $rename;
+        $image_size = $_FILES['image']['size'];
+    } else {
+        $rename = '';
+        $image_tmp_name = '';
+        $image_folder = '';
+        $image_size = 0;
+    }
 
     // Cek email sudah terdaftar di tabel users (customer)
     $select_user = $conn->prepare("SELECT * FROM `users` WHERE email = ?");
@@ -64,10 +82,14 @@ if (isset($_POST['submit'])) {
             $insert_user->execute([$id, $name, $email, $hashed_password, $rename]);
 
             if ($insert_user) {
-                if (move_uploaded_file($image_tmp_name, $image_folder)) {
-                    $_SESSION['register_success'] = "Registrasi berhasil! Silakan login.";
+                if (!empty($image)) {
+                    if (move_uploaded_file($image_tmp_name, $image_folder)) {
+                        $_SESSION['register_success'] = "Registrasi berhasil! Silakan login.";
+                    } else {
+                        $_SESSION['register_warning'] = "Gagal mengupload gambar, tapi akun sudah terdaftar.";
+                    }
                 } else {
-                    $_SESSION['register_warning'] = "Gagal mengupload gambar, tapi akun sudah terdaftar.";
+                    $_SESSION['register_success'] = "Registrasi berhasil! Silakan login.";
                 }
                 
                 // Redirect ke halaman login customer
@@ -79,9 +101,6 @@ if (isset($_POST['submit'])) {
         }
     }
 }
-
-// Include header
-include 'component/user_header.php';
 ?>
 
 <!DOCTYPE html>
@@ -576,7 +595,7 @@ include 'component/user_header.php';
         let strength = 0;
         if (password.length >= 6) strength++;
         if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
-        if (password.match(/[0-9]/) && password.length >= 8)) strength++;
+        if (password.match(/[0-9]/) && password.length >= 8) strength++;
         
         // Reset bars
         strengthBar1.className = 'strength-bar flex-1 bg-white/10';

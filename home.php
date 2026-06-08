@@ -186,9 +186,9 @@ $all_products = $select_all_products->fetchAll(PDO::FETCH_ASSOC);
                             </p>
                             <div class="flex items-center justify-between mt-auto">
                                 <span class="text-xl font-poppins font-semibold text-white">Rp <?= number_format($product['price'], 0, ',', '.'); ?></span>
-                                <a href="cart.php?add=<?= $product['id']; ?>" class="w-10 h-10 rounded-full bg-espresso border border-white/10 flex items-center justify-center text-gold hover:bg-gold hover:text-roast transition-all duration-300">
+                                <button onclick="addToCart('<?= $product['id']; ?>', '<?= $product['price']; ?>', this, <?= $product['stock']; ?>)" class="add-to-cart-btn w-10 h-10 rounded-full bg-espresso border border-white/10 flex items-center justify-center text-gold hover:bg-gold hover:text-roast transition-all duration-300">
                                     <i class="fas fa-plus"></i>
-                                </a>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -285,10 +285,10 @@ $all_products = $select_all_products->fetchAll(PDO::FETCH_ASSOC);
                             <h3 class="text-lg font-poppins font-medium text-white mb-2 group-hover:text-gold transition-colors"><?= htmlspecialchars($product['name']); ?></h3>
                             <p class="text-gold font-semibold mb-6">Rp <?= number_format($product['price'], 0, ',', '.'); ?></p>
                             
-                            <a href="cart.php?add=<?= $product['id']; ?>" 
-                               class="inline-block w-full py-3 rounded-full text-xs font-bold uppercase tracking-widest bg-white/5 text-white hover:bg-gold hover:text-roast transition-colors duration-300">
+                            <button onclick="addToCart('<?= $product['id']; ?>', '<?= $product['price']; ?>', this, <?= $product['stock']; ?>)" 
+                               class="add-to-cart-btn inline-block w-full py-3 rounded-full text-xs font-bold uppercase tracking-widest bg-white/5 text-white hover:bg-gold hover:text-roast transition-colors duration-300">
                                 Add to Cart
-                            </a>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -361,6 +361,7 @@ $all_products = $select_all_products->fetchAll(PDO::FETCH_ASSOC);
         </div>
     </section>
     
+    <?php if (!isset($_COOKIE['user_id'])): ?>
     <!-- CTA SECTION -->
     <section class="py-32 bg-gradient-to-br from-roast via-espresso to-roast relative border-t border-white/5">
         <div class="container mx-auto px-6 lg:px-12">
@@ -381,6 +382,7 @@ $all_products = $select_all_products->fetchAll(PDO::FETCH_ASSOC);
             </div>
         </div>
     </section>
+    <?php endif; ?>
     
 </main>
 
@@ -438,6 +440,104 @@ $all_products = $select_all_products->fetchAll(PDO::FETCH_ASSOC);
             });
         }
     });
+
+    // Add to Cart Function
+    async function addToCart(productId, price, buttonElement, currentStock) {
+        <?php if (!isset($_COOKIE['user_id'])): ?>
+            window.location.href = 'login.php';
+            return;
+        <?php endif; ?>
+        
+        if (buttonElement.disabled) return;
+        
+        if (currentStock === 1) {
+            const confirmAdd = confirm(`⚠️ PERHATIAN! Stok produk ini hanya tersisa 1 item.\n\nApakah Anda yakin ingin memesan sekarang?`);
+            if (!confirmAdd) return;
+        }
+        
+        const originalText = buttonElement.innerHTML;
+        buttonElement.innerHTML = '<i class="fas fa-spinner fa-spin text-xl"></i>'; 
+        buttonElement.disabled = true;
+        buttonElement.classList.add('btn-loading');
+        
+        try {
+            const response = await fetch('ajax_add_to_cart.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    product_id: productId,
+                    quantity: 1
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showToast();
+                updateCartCount(data.cart_count);
+                
+                buttonElement.innerHTML = '<i class="fas fa-check text-xl"></i>';
+                setTimeout(() => {
+                    buttonElement.innerHTML = originalText;
+                    buttonElement.disabled = false;
+                    buttonElement.classList.remove('btn-loading');
+                }, 2000);
+            } else {
+                if (data.message.includes('habis') || data.message.includes('stok')) {
+                    alert('⚠️ ' + data.message + ' Halaman akan dimuat ulang.');
+                    location.reload();
+                } else {
+                    alert('Gagal: ' + data.message);
+                }
+                buttonElement.innerHTML = originalText;
+                buttonElement.disabled = false;
+                buttonElement.classList.remove('btn-loading');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Terjadi kesalahan, silakan coba lagi');
+            buttonElement.innerHTML = originalText;
+            buttonElement.disabled = false;
+            buttonElement.classList.remove('btn-loading');
+        }
+    }
+    
+    // Show Toast Notifications
+    function showToast() {
+        const toast = document.getElementById('cartToast');
+        if (toast) {
+            toast.classList.remove('translate-x-[150%]');
+            setTimeout(() => {
+                toast.classList.add('translate-x-[150%]');
+            }, 3000);
+        }
+    }
+
+    function updateCartCount(count) {
+        const cartBadge = document.querySelector('a[href="cart.php"] span.absolute');
+        if (cartBadge) {
+            if (count > 0) {
+                cartBadge.textContent = count;
+                cartBadge.classList.remove('hidden');
+            } else {
+                cartBadge.textContent = '0';
+                cartBadge.classList.add('hidden');
+            }
+        }
+    }
 </script>
+
+<div id="cartToast" class="fixed bottom-8 right-8 bg-[#27272A]/90 backdrop-blur-xl text-white px-6 py-4 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] flex items-center gap-4 z-50 transform translate-x-[150%] transition-transform duration-500 ease-out border border-white/10">
+    <div class="w-10 h-10 rounded-full bg-[#D4A574]/20 flex items-center justify-center border border-[#D4A574]/30">
+        <i class="fas fa-check text-[#D4A574] text-xl"></i>
+    </div>
+    <span class="text-sm font-poppins font-medium tracking-wide">Ditambahkan ke keranjang</span>
+</div>
+
+<style>
+    .btn-loading { opacity: 0.8; pointer-events: none; }
+</style>
 
 <?php include 'component/footer.php'; ?>
