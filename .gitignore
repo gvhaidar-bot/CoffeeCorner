@@ -1,0 +1,50 @@
+# Node / JavaScript
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files (do not commit secrets)
+.env
+.env.*.local
+
+# Build output
+dist/
+build/
+
+# PHP / Composer
+/vendor/
+composer.phar
+
+# Uploaded user content (do not push media or user uploads)
+/uploaded_files/
+/video/
+/image/
+
+# Logs, caches and temporary files
+*.log
+.cache/
+tmp/
+temp/
+
+# XAMPP / runtime
+/sessions/
+/logs/
+
+# IDEs and editors
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Secrets and keys
+*.pem
+*.key
+*.crt
+
+# Test and tooling
+.phpunit.result.cache

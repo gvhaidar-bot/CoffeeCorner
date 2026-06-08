@@ -1,0 +1,256 @@
+/* admin_style.css */
+/* Coffie Corner - Complete Coffee Theme */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --coffee-dark: #3e2723;
+  --coffee-medium: #5d4037;
+  --coffee-light: #795548;
+  --accent-gold: #d4a373;
+  --accent-gold-dark: #b8860b;
+}
+
+body {
+  font-family: "Inter", sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  position: relative;
+  margin: 0;
+}
+
+/* ========== VIDEO BACKGROUND ========== */
+.video-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  overflow: hidden;
+}
+
+.video-background video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 100%;
+  min-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: cover;
+}
+
+.video-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: -1;
+}
+
+/* ========== FORM CONTAINER ========== */
+.form-container {
+  width: 100%;
+  max-width: 500px;
+  background: rgba(255, 248, 240, 0.96);
+  backdrop-filter: blur(8px);
+  border-radius: 24px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Untuk register - lebih lebar */
+.form-container:has(form.register) {
+  max-width: 550px;
+}
+
+/* Coffee drip decoration */
+.form-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent-gold), var(--coffee-medium), var(--accent-gold));
+  z-index: 2;
+}
+
+/* ========== FORM STYLE ========== */
+form {
+  padding: 40px 35px;
+}
+
+h2 {
+  font-size: 28px;
+  color: var(--coffee-dark);
+  text-align: center;
+  margin-bottom: 28px;
+  font-weight: 700;
+}
+
+h2::after {
+  content: "";
+  display: block;
+  width: 60px;
+  height: 3px;
+  background: var(--accent-gold);
+  margin: 10px auto 0;
+  border-radius: 2px;
+}
+
+/* Input fields */
+.input-field {
+  margin-bottom: 20px;
+}
+
+.input-field p {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--coffee-dark);
+  margin-bottom: 8px;
+}
+
+.input-field p span {
+  color: #e74c3c;
+  margin-left: 3px;
+}
+
+.box {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-family: "Inter", sans-serif;
+  background: white;
+  border: 1.5px solid #e0d4c8;
+  border-radius: 12px;
+  color: var(--coffee-dark);
+  transition: all 0.2s;
+}
+
+.box:focus {
+  border-color: var(--accent-gold);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(212, 163, 115, 0.2);
+}
+
+.box::placeholder {
+  color: #c9b6a0;
+  font-size: 13px;
+}
+
+/* File input */
+input[type="file"].box {
+  padding: 10px 12px;
+}
+
+input[type="file"].box::file-selector-button {
+  background: var(--coffee-light);
+  color: white;
+  padding: 6px 16px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  margin-right: 12px;
+  font-family: "Inter", sans-serif;
+}
+
+input[type="file"].box::file-selector-button:hover {
+  background: var(--coffee-medium);
+}
+
+small {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--coffee-light);
+}
+
+/* Link */
+.link {
+  text-align: center;
+  margin: 20px 0 25px;
+  font-size: 13px;
+  color: var(--coffee-light);
+}
+
+.link a {
+  color: var(--accent-gold-dark);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link a:hover {
+  text-decoration: underline;
+}
+
+/* Button */
+.btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--coffee-dark), var(--coffee-medium));
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 12px;
+  border-radius: 40px;
+  cursor: pointer;
+  font-family: "Inter", sans-serif;
+  transition: all 0.3s;
+  border: none;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(62, 39, 35, 0.3);
+  cursor: pointer;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .form-container {
+    max-width: 95%;
+  }
+
+  .form-container:has(form.register) {
+    max-width: 95%;
+  }
+
+  form {
+    padding: 30px 25px;
+  }
+
+  h2 {
+    font-size: 24px;
+  }
+}
+
+/* SweetAlert */
+.swal-modal {
+  border-radius: 20px;
+  font-family: "Inter", sans-serif;
+}
+
+.swal-button--confirm {
+  background: var(--coffee-medium) !important;
+  border-radius: 30px !important;
+}
+
+.swal-button--confirm:hover {
+  background: var(--coffee-dark) !important;
+}
